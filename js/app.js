@@ -5,6 +5,7 @@ import { Editor } from './editor.js';
 const $ = (id) => document.getElementById(id);
 const PREVIEW_W = 480, CAPTURE_W = 960;
 const COUNTDOWN_SEC = 5, FLASH_MS = 150, FRAME_MS = 40;
+const SHOT_COUNT = 10; // 구도는 찍은 뒤에 고르므로, 가장 많이 쓰는 구도(6칸)보다 넉넉하게 고정
 const params = new URLSearchParams(location.search);
 
 const video = $('video'), preview = $('preview');
@@ -69,11 +70,10 @@ async function shoot() {
   if (busy || video.readyState < 2) return;
   busy = true;
   $('start-btn').disabled = true;
-  const count = Number($('shots-select').value);
   const shots = [];
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < SHOT_COUNT; i++) {
     for (let n = COUNTDOWN_SEC; n > 0; n--) {
-      $('countdown').textContent = `${i + 1}/${count}컷  ${n}`;
+      $('countdown').textContent = `${i + 1}/${SHOT_COUNT}컷  ${n}`;
       await sleep(1000);
     }
     const shot = document.createElement('canvas');
