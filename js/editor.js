@@ -1,7 +1,8 @@
-// 촬영 후 편집 화면: 구도/프레임/사진 배치 선택, 스티커·문구 추가(드래그, 두 손가락으로 크기·기울기), 저장.
-import { FOOTER, LAYOUTS } from './layouts.js?v=2';
-import { FRAME_NAMES, makeFrame, cornerEmoji } from './frames.js?v=2';
-import { STICKERS, EMOJI_FAMILY, FONTS, DEFAULT_FONT, fontByLabel, ensureFont } from './assets.js?v=2';
+// 촬영 후 편집 화면: 구도/프레임/필터/사진 배치 선택, 스티커·문구 추가(드래그, 두 손가락으로 크기·기울기), 저장.
+import { FOOTER, LAYOUTS } from './layouts.js?v=3';
+import { FRAME_NAMES, makeFrame, cornerEmoji } from './frames.js?v=3';
+import { STICKERS, EMOJI_FAMILY, FONTS, DEFAULT_FONT, fontByLabel, ensureFont } from './assets.js?v=3';
+import { FILTERS, applyFilterRect } from './effects.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const SIZE_RANGE = { text: [16, 400], sticker: [24, 600] };
@@ -72,6 +73,10 @@ export class Editor {
     this.drag = null;
     this.gesture = null;
     this.pointers = new Map();
+    this.trayCanvases = [];
+    this.filter = FILTERS[0];
+    this.filterStrength = 100;
+    this.rebuildFrame = 0;
     this.buildControls();
     this.bindCanvas();
   }
@@ -79,6 +84,7 @@ export class Editor {
   buildControls() {
     for (const l of LAYOUTS) $('layout-select').add(new Option(l.name, l.name));
     for (const name of FRAME_NAMES) $('frame-select').add(new Option(name, name));
+    for (const f of FILTERS) $('filter-select').add(new Option(f, f));
     for (const f of FONTS) $('font-select').add(new Option(f.label, f.label));
     for (const ch of STICKERS) {
       const b = document.createElement('button');
@@ -90,6 +96,12 @@ export class Editor {
     for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => this.showTab(b.dataset.tab));
     $('layout-select').addEventListener('change', (e) => this.setLayout(LAYOUTS.find((l) => l.name === e.target.value)));
     $('frame-select').addEventListener('change', () => this.changeFrame());
+    $('filter-select').addEventListener('change', (e) => this.setFilter(e.target.value));
+    $('filter-strength').addEventListener('input', (e) => {
+      this.filterStrength = Number(e.target.value);
+      $('filter-val').textContent = e.target.value;
+      this.scheduleRebuild();
+    });
     $('add-text').addEventListener('click', () => this.addText());
     $('text-input').addEventListener('input', (e) => this.update({ content: e.target.value }));
     $('size-range').addEventListener('input', (e) => this.update({ size: Number(e.target.value) }));
@@ -122,6 +134,12 @@ export class Editor {
     this.buildTray();
     $('frame-select').value = FRAME_NAMES[0];
     $('layout-select').value = LAYOUTS[0].name;
+    this.filter = FILTERS[0];
+    this.filterStrength = 100;
+    $('filter-select').value = this.filter;
+    $('filter-strength').value = 100;
+    $('filter-strength').disabled = true;
+    $('filter-val').textContent = '100';
     this.showTab('tab-layout');
     this.setLayout(LAYOUTS[0]);
     $('editor-status').textContent = '구도와 프레임을 고르고, 스티커와 문구로 꾸며 보세요';
@@ -130,16 +148,43 @@ export class Editor {
   buildTray() {
     const tray = $('photo-tray');
     tray.replaceChildren();
-    this.photos.forEach((photo, i) => {
+    this.trayCanvases = this.photos.map((_, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('aria-label', `${i + 1}번 사진`);
       const c = document.createElement('canvas');
       c.width = TRAY_THUMB.w; c.height = TRAY_THUMB.h;
-      c.getContext('2d').drawImage(photo, 0, 0, c.width, c.height);
       b.append(c);
       b.addEventListener('click', () => this.placePhoto(i));
       tray.append(b);
+      return c;
+    });
+    this.paintTray();
+  }
+
+  /** 사진 목록 썸네일에도 현재 필터를 입힌다. */
+  paintTray() {
+    this.trayCanvases.forEach((c, i) => {
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(this.photos[i], 0, 0, c.width, c.height);
+      applyFilterRect(ctx, 0, 0, c.width, c.height, this.filter, this.filterStrength / 100);
+    });
+  }
+
+  setFilter(name) {
+    this.filter = name;
+    $('filter-strength').disabled = name === FILTERS[0];
+    this.scheduleRebuild();
+  }
+
+  /** 슬라이더를 끄는 동안 프레임당 한 번만 다시 만든다. */
+  scheduleRebuild() {
+    if (this.rebuildFrame) return;
+    this.rebuildFrame = requestAnimationFrame(() => {
+      this.rebuildFrame = 0;
+      this.buildBase();
+      this.paintTray();
+      this.render();
     });
   }
 
@@ -165,7 +210,10 @@ export class Editor {
     const frame = $('frame-select').value;
     const base = makeFrame(frame, w, h);
     const ctx = base.getContext('2d');
-    for (const s of slots) drawCover(ctx, this.photos[this.assign[s.shot]], s.x, s.y, s.w, s.h);
+    for (const s of slots) {
+      drawCover(ctx, this.photos[this.assign[s.shot]], s.x, s.y, s.w, s.h);
+      applyFilterRect(ctx, s.x, s.y, s.w, s.h, this.filter, this.filterStrength / 100); // 프레임이 아니라 사진에만
+    }
     const corners = cornerEmoji(frame);
     if (corners) {
       ctx.font = `${CORNER_EMOJI_PX}px ${EMOJI_FAMILY}`;

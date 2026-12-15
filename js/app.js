@@ -1,6 +1,6 @@
-// 카메라 화면: 필터/보정 선택 -> 카운트다운 촬영 -> 편집 화면(구도는 거기서 고른다).
-import { FILTERS, processFrame } from './effects.js?v=2';
-import { Editor } from './editor.js?v=2';
+// 카메라 화면: 화사함 선택 -> 카운트다운 촬영 -> 편집 화면(구도와 필터는 거기서 고른다).
+import { processFrame } from './effects.js?v=3';
+import { Editor } from './editor.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const PREVIEW_W = 480, CAPTURE_W = 960;
@@ -12,12 +12,7 @@ const video = $('video'), preview = $('preview');
 const editor = new Editor();
 let stream = null, facing = 'user', busy = false, lastDraw = 0;
 
-for (const f of FILTERS) $('filter-select').add(new Option(f, f));
-
-const opts = (w) => ({
-  w, mirror: facing === 'user', filter: $('filter-select').value,
-  filterStrength: Number($('filter-strength').value), bright: Number($('bright').value),
-});
+const opts = (w) => ({ w, mirror: facing === 'user', bright: Number($('bright').value) });
 
 function showError(msg) { $('camera-error').textContent = msg; $('camera-error').hidden = !msg; }
 
@@ -98,9 +93,7 @@ $('retake-btn').addEventListener('click', () => {
   $('editor-screen').hidden = true;
   $('camera-screen').hidden = false;
 });
-for (const id of ['filter-strength', 'bright']) {
-  $(id).addEventListener('input', (e) => { e.target.nextElementSibling.textContent = e.target.value; });
-}
+$('bright').addEventListener('input', (e) => { e.target.nextElementSibling.textContent = e.target.value; });
 
 startCamera();
 requestAnimationFrame(loop);

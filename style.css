@@ -62,7 +62,7 @@ footer ul { margin: 6px 0; padding-left: 18px; }
 
 /* 탭과 사진 트레이 */
 .tabs { display: flex; gap: 6px; margin-top: 4px; }
-.tabs button { flex: 1; min-height: 44px; font-size: 15px; }
+.tabs button { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; font-size: 14px; }
 .tabs button.on { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: 700; }
 .tab { display: grid; gap: 12px; }
 #photo-tray { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }

@@ -1,4 +1,4 @@
-// 카메라 프레임 보정: 거울 모드, 4:3 크롭, 화사함, 필터.
+// 카메라 프레임 보정(거울 모드, 4:3 크롭, 화사함)과 필터. 필터는 촬영 후 편집 화면에서 적용한다.
 export const FILTERS = ['원본', '흑백', '세피아', '빈티지', '쿨톤'];
 
 function brighten(ctx, w, h, b) {
@@ -12,30 +12,34 @@ function brighten(ctx, w, h, b) {
 
 const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 
-function tone(name, r, g, b) {
-  if (name === '흑백') { const y = 0.299 * r + 0.587 * g + 0.114 * b; return [y, y, y]; }
-  if (name === '세피아') {
-    return [0.393 * r + 0.769 * g + 0.189 * b, 0.349 * r + 0.686 * g + 0.168 * b, 0.272 * r + 0.534 * g + 0.131 * b];
-  }
-  if (name === '빈티지') return [(r * 0.9 + 25) * 1.08, g * 0.9 + 25, (b * 0.9 + 25) * 0.9];
-  if (name === '쿨톤') return [r * 0.92, g, b * 1.12];
-  return [r, g, b];
-}
+// 필터는 모두 "3x3 행렬 + 상수"로 표현된다: out = M * [r,g,b] + o
+const FILTER_MATRICES = {
+  '흑백': { m: [0.299, 0.587, 0.114, 0.299, 0.587, 0.114, 0.299, 0.587, 0.114], o: [0, 0, 0] },
+  '세피아': { m: [0.393, 0.769, 0.189, 0.349, 0.686, 0.168, 0.272, 0.534, 0.131], o: [0, 0, 0] },
+  '빈티지': { m: [0.972, 0, 0, 0, 0.9, 0, 0, 0, 0.81], o: [27, 25, 22.5] },
+  '쿨톤': { m: [0.92, 0, 0, 0, 1, 0, 0, 0, 1.12], o: [0, 0, 0] },
+};
 
-function applyFilter(ctx, w, h, name, k) {
-  const img = ctx.getImageData(0, 0, w, h);
+/** ctx의 (x,y,w,h) 영역에 필터를 k(0~1)만큼 섞어 적용한다. 원본이거나 k가 0이면 아무것도 하지 않는다. */
+export function applyFilterRect(ctx, x, y, w, h, name, k) {
+  const f = FILTER_MATRICES[name];
+  if (!f || k <= 0) return;
+  // (1-k)*단위행렬 + k*필터행렬 을 미리 계산해서 픽셀 루프에서 배열을 만들지 않는다
+  const a = f.m.map((v, i) => k * v + (i % 4 === 0 ? 1 - k : 0));
+  const o0 = k * f.o[0], o1 = k * f.o[1], o2 = k * f.o[2];
+  const img = ctx.getImageData(x, y, w, h);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
-    const [r, g, b] = tone(name, d[i], d[i + 1], d[i + 2]);
-    d[i] = clamp(d[i] + (r - d[i]) * k);
-    d[i + 1] = clamp(d[i + 1] + (g - d[i + 1]) * k);
-    d[i + 2] = clamp(d[i + 2] + (b - d[i + 2]) * k);
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    d[i] = clamp(a[0] * r + a[1] * g + a[2] * b + o0);
+    d[i + 1] = clamp(a[3] * r + a[4] * g + a[5] * b + o1);
+    d[i + 2] = clamp(a[6] * r + a[7] * g + a[8] * b + o2);
   }
-  ctx.putImageData(img, 0, 0);
+  ctx.putImageData(img, x, y);
 }
 
-/** src(video/canvas)를 out 캔버스에 w x w*3/4 로 그리고 보정한다. 옵션 값은 모두 0~100. */
-export function processFrame(src, out, { w, mirror, filter, filterStrength, bright }) {
+/** src(video/canvas)를 out 캔버스에 w x w*3/4 로 그리고 화사함(0~100)을 적용한다. */
+export function processFrame(src, out, { w, mirror, bright }) {
   const W = w, H = Math.round((w * 3) / 4);
   if (out.width !== W || out.height !== H) { out.width = W; out.height = H; }
   const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
@@ -48,6 +52,5 @@ export function processFrame(src, out, { w, mirror, filter, filterStrength, brig
   ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, W, H);
   ctx.restore();
   if (bright > 0) brighten(ctx, W, H, bright / 100);
-  if (filter !== '원본' && filterStrength > 0) applyFilter(ctx, W, H, filter, filterStrength / 100);
   return true;
 }
