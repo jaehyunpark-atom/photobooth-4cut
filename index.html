@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff5c8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>네컷 포토부스</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="camera-screen">
+    <h1>네컷 포토부스</h1>
+    <div class="stage">
+      <canvas id="preview" width="480" height="360"></canvas>
+      <video id="video" playsinline muted autoplay></video>
+      <div id="countdown" aria-live="polite"></div>
+      <div id="flash"></div>
+    </div>
+    <p id="camera-error" class="error" hidden></p>
+
+    <section class="panel">
+      <label>구도 <select id="layout-select"></select></label>
+      <label>필터 <select id="filter-select"></select></label>
+      <label class="slider">필터 강도<input id="filter-strength" type="range" min="0" max="100" value="100"><span>100</span></label>
+      <label class="slider">화사함<input id="bright" type="range" min="0" max="100" value="15"><span>15</span></label>
+      <label>기본 문구 <input id="caption-input" type="text" maxlength="40"></label>
+      <p class="note">사진은 서버로 보내지 않고 이 기기 안에서만 처리돼요.</p>
+    </section>
+    <div class="actionbar">
+      <button id="flip-btn" type="button" class="ghost">카메라 전환</button>
+      <button id="start-btn" type="button" class="primary">촬영 시작</button>
+    </div>
+  </main>
+
+  <main id="editor-screen" hidden>
+    <div class="canvas-wrap">
+      <canvas id="editor-canvas"></canvas>
+    </div>
+
+    <section class="panel">
+      <label>프레임 <select id="frame-select"></select></label>
+
+      <h2>스티커 (눌러서 추가)</h2>
+      <div id="sticker-grid"></div>
+
+      <h2>문구</h2>
+      <div class="row">
+        <input id="text-input" type="text" maxlength="40" placeholder="문구 입력">
+        <button id="add-text" type="button">문구 추가</button>
+      </div>
+
+      <div id="item-controls" hidden>
+        <h2>선택한 항목</h2>
+        <label class="slider">크기<input id="size-range" type="range" min="16" max="300" value="56"></label>
+        <label class="slider">기울기<input id="angle-range" type="range" min="-180" max="180" value="0"></label>
+        <div id="text-only">
+          <label>폰트 <select id="font-select"></select></label>
+          <div class="row">
+            <label>글자 색 <input id="color-input" type="color" value="#ffffff"></label>
+            <label><input id="outline-check" type="checkbox"> 외곽선</label>
+          </div>
+        </div>
+        <button id="delete-btn" type="button" class="ghost">삭제</button>
+      </div>
+
+      <p id="editor-status" class="note"></p>
+    </section>
+    <div class="actionbar">
+      <button id="retake-btn" type="button" class="ghost">다시 찍기</button>
+      <button id="save-btn" type="button" class="primary">저장</button>
+    </div>
+  </main>
+
+  <footer>
+    <details>
+      <summary>폰트 라이선스</summary>
+      <p>문구 폰트는 SIL Open Font License 1.1로 제공되며 원본 파일을 변경 없이 사용합니다.
+        이모지는 각 기기에 설치된 이모지 폰트로 표시됩니다.</p>
+      <ul>
+        <li>Nanum Pen Script — Copyright © 2010 NHN Corporation. Font designed by Sandoll Communications Inc.
+          (<a href="fonts/licenses/nanumpenscript-OFL.txt">OFL 1.1</a>)</li>
+        <li>Gaegu — Copyright 2018 The Gaegu Project Authors (<a href="fonts/licenses/gaegu-OFL.txt">OFL 1.1</a>)</li>
+        <li>Jua — Copyright 2018 The BM JUA Project Authors (<a href="fonts/licenses/jua-OFL.txt">OFL 1.1</a>)</li>
+        <li>Black Han Sans — Copyright 2015 The Black Han Sans Project Authors
+          (<a href="fonts/licenses/blackhansans-OFL.txt">OFL 1.1</a>)</li>
+        <li>Single Day — Copyright 2015 DXKorea Inc. (<a href="fonts/licenses/singleday-OFL.txt">OFL 1.1</a>)</li>
+        <li>Dokdo — Copyright (c) 2005-2017 FONTRIX (<a href="fonts/licenses/dokdo-OFL.txt">OFL 1.1</a>)</li>
+      </ul>
+    </details>
+  </footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

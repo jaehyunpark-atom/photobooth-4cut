@@ -1,0 +1,60 @@
+:root { --pink: #ff5c8a; --bg: #fff7f9; --text: #2b2b2b; --safe-b: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font-family: system-ui, -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  background: var(--bg); color: var(--text); }
+main { max-width: 520px; margin: 0 auto; padding: 8px 14px 0; }
+h1 { font-size: 18px; margin: 2px 0 8px; text-align: center; }
+h2 { font-size: 14px; margin: 14px 0 6px; }
+[hidden] { display: none !important; }
+
+/* 카메라 화면 */
+.stage { position: relative; }
+#preview { width: 100%; height: auto; display: block; border-radius: 12px; background: #000; }
+#countdown { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 64px;
+  font-weight: 700; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); pointer-events: none; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; border-radius: 12px; }
+#flash.on { opacity: 1; }
+/* hidden/display:none 이면 일부 브라우저가 프레임 갱신을 멈추므로 화면 밖에 둔다 */
+#video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* 공통 입력 */
+.panel { display: grid; gap: 12px; margin-top: 12px; padding-bottom: 12px; }
+label { display: grid; gap: 4px; font-size: 14px; }
+.slider { grid-template-columns: 64px 1fr 36px; align-items: center; }
+.slider span { text-align: right; font-variant-numeric: tabular-nums; }
+select, input[type=text] { width: 100%; min-height: 44px; padding: 10px; font-size: 16px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
+input[type=range] { width: 100%; height: 32px; accent-color: var(--pink); margin: 0; }
+input[type=color] { width: 56px; height: 40px; padding: 0; border: 1px solid #ddd; border-radius: 8px; }
+input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--pink); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row label { display: flex; align-items: center; gap: 8px; }
+button { min-height: 48px; padding: 0 12px; font-size: 16px; border-radius: 12px; border: 1px solid #ddd;
+  background: #fff; color: var(--text); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button:active { transform: scale(.98); }
+button.primary { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: 700; }
+button:disabled { opacity: .5; }
+.error { color: #c0173f; font-size: 14px; }
+.note { font-size: 12px; color: #777; margin: 0; }
+
+/* 하단 고정 버튼 막대 */
+.actionbar { position: sticky; bottom: 0; z-index: 10; display: flex; gap: 8px; margin: 0 -14px;
+  padding: 10px 14px calc(10px + var(--safe-b)); background: rgba(255, 247, 249, .96);
+  border-top: 1px solid #f0d9e0; }
+.actionbar button { flex: 1; }
+.actionbar .primary { flex: 2; }
+
+/* 꾸미기 화면: 미리보기를 위에 고정해서 아래 조절 도구를 쓰는 동안에도 보이게 한다 */
+.canvas-wrap { position: sticky; top: 0; z-index: 10; padding: 8px 0; background: var(--bg); }
+#editor-canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; max-height: 44dvh;
+  width: auto; height: auto; touch-action: none; border-radius: 6px; box-shadow: 0 2px 12px rgba(0, 0, 0, .2); }
+#sticker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+#sticker-grid button { min-height: 48px; padding: 0; font-size: 26px; line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+#item-controls, #text-only { display: grid; gap: 12px; }
+
+footer { max-width: 520px; margin: 0 auto; padding: 8px 14px calc(24px + var(--safe-b)); font-size: 12px; color: #777; }
+footer ul { margin: 6px 0; padding-left: 18px; }
+
+/* 데스크톱처럼 화면이 큰 경우: 미리보기를 조금 더 크게 */
+@media (min-height: 900px) { #editor-canvas { max-height: 50dvh; } }
