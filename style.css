@@ -46,10 +46,11 @@ button:disabled { opacity: .5; }
 
 /* 꾸미기 화면: 미리보기를 위에 고정해서 아래 조절 도구를 쓰는 동안에도 보이게 한다 */
 .canvas-wrap { position: sticky; top: 0; z-index: 10; padding: 8px 0; background: var(--bg); }
-#editor-canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; max-height: 44dvh;
+#editor-canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 40vh; max-height: 40dvh;
   width: auto; height: auto; touch-action: none; border-radius: 6px; box-shadow: 0 2px 12px rgba(0, 0, 0, .2); }
-#sticker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-#sticker-grid button { min-height: 48px; padding: 0; font-size: 26px; line-height: 1;
+#sticker-grid { display: grid; grid-template-rows: repeat(2, 52px); grid-auto-flow: column; grid-auto-columns: 52px;
+  gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+#sticker-grid button { min-height: 0; padding: 0; font-size: 28px; line-height: 1;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 #item-controls, #text-only { display: grid; gap: 12px; }
 
@@ -58,3 +59,12 @@ footer ul { margin: 6px 0; padding-left: 18px; }
 
 /* 데스크톱처럼 화면이 큰 경우: 미리보기를 조금 더 크게 */
 @media (min-height: 900px) { #editor-canvas { max-height: 50dvh; } }
+
+/* 탭과 사진 트레이 */
+.tabs { display: flex; gap: 6px; margin-top: 4px; }
+.tabs button { flex: 1; min-height: 44px; font-size: 15px; }
+.tabs button.on { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: 700; }
+.tab { display: grid; gap: 12px; }
+#photo-tray { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+#photo-tray button { flex: none; min-height: 0; padding: 0; border-radius: 8px; overflow: hidden; line-height: 0; }
+#photo-tray canvas { width: 72px; height: 54px; display: block; }

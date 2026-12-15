@@ -22,11 +22,17 @@
     <p id="camera-error" class="error" hidden></p>
 
     <section class="panel">
-      <label>구도 <select id="layout-select"></select></label>
+      <label>촬영 장수
+        <select id="shots-select">
+          <option value="4">4장</option>
+          <option value="6" selected>6장</option>
+          <option value="8">8장</option>
+        </select>
+      </label>
+      <p class="note">구도는 사진을 찍은 뒤에 고를 수 있어요. 한 장 찍을 때마다 5초 카운트다운이 돼요.</p>
       <label>필터 <select id="filter-select"></select></label>
       <label class="slider">필터 강도<input id="filter-strength" type="range" min="0" max="100" value="100"><span>100</span></label>
       <label class="slider">화사함<input id="bright" type="range" min="0" max="100" value="15"><span>15</span></label>
-      <label>기본 문구 <input id="caption-input" type="text" maxlength="40"></label>
       <p class="note">사진은 서버로 보내지 않고 이 기기 안에서만 처리돼요.</p>
     </section>
     <div class="actionbar">
@@ -40,22 +46,36 @@
       <canvas id="editor-canvas"></canvas>
     </div>
 
+    <nav class="tabs">
+      <button type="button" data-tab="tab-layout" class="on">구도·프레임</button>
+      <button type="button" data-tab="tab-sticker">스티커</button>
+      <button type="button" data-tab="tab-text">문구</button>
+    </nav>
+
     <section class="panel">
-      <label>프레임 <select id="frame-select"></select></label>
+      <div id="tab-layout" class="tab">
+        <label>구도 <select id="layout-select"></select></label>
+        <label>프레임 <select id="frame-select"></select></label>
+        <h2>사진 바꾸기</h2>
+        <p class="note">미리보기에서 바꿀 사진 칸을 누른 뒤, 아래에서 넣을 사진을 누르세요.</p>
+        <div id="photo-tray"></div>
+      </div>
 
-      <h2>스티커 (눌러서 추가)</h2>
-      <div id="sticker-grid"></div>
+      <div id="tab-sticker" class="tab" hidden>
+        <p class="note">스티커를 눌러 추가하세요. 두 손가락으로 크기와 기울기를 바꿀 수 있어요.</p>
+        <div id="sticker-grid"></div>
+      </div>
 
-      <h2>문구</h2>
-      <div class="row">
-        <input id="text-input" type="text" maxlength="40" placeholder="문구 입력">
-        <button id="add-text" type="button">문구 추가</button>
+      <div id="tab-text" class="tab" hidden>
+        <div class="row">
+          <input id="text-input" type="text" maxlength="40" placeholder="문구 입력">
+          <button id="add-text" type="button">문구 추가</button>
+        </div>
       </div>
 
       <div id="item-controls" hidden>
-        <h2>선택한 항목</h2>
-        <label class="slider">크기<input id="size-range" type="range" min="16" max="300" value="56"></label>
-        <label class="slider">기울기<input id="angle-range" type="range" min="-180" max="180" value="0"></label>
+        <label class="slider">크기<input id="size-range" type="range" min="16" max="400" value="56"><span id="size-val"></span></label>
+        <label class="slider">기울기<input id="angle-range" type="range" min="-180" max="180" value="0"><span id="angle-val"></span></label>
         <div id="text-only">
           <label>폰트 <select id="font-select"></select></label>
           <div class="row">
@@ -63,9 +83,11 @@
             <label><input id="outline-check" type="checkbox"> 외곽선</label>
           </div>
         </div>
-        <button id="delete-btn" type="button" class="ghost">삭제</button>
+        <div class="row">
+          <button id="angle-reset" type="button" class="ghost">기울기 0°</button>
+          <button id="delete-btn" type="button" class="ghost">삭제</button>
+        </div>
       </div>
-
       <p id="editor-status" class="note"></p>
     </section>
     <div class="actionbar">

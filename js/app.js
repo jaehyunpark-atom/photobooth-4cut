@@ -1,21 +1,17 @@
-// 카메라 화면: 구도/필터/보정 선택 -> 카운트다운 촬영 -> 편집 화면.
-import { LAYOUTS } from './layouts.js';
+// 카메라 화면: 필터/보정 선택 -> 카운트다운 촬영 -> 편집 화면(구도는 거기서 고른다).
 import { FILTERS, processFrame } from './effects.js';
 import { Editor } from './editor.js';
 
 const $ = (id) => document.getElementById(id);
 const PREVIEW_W = 480, CAPTURE_W = 960;
-const COUNTDOWN_SEC = 3, FLASH_MS = 150, FRAME_MS = 40;
+const COUNTDOWN_SEC = 5, FLASH_MS = 150, FRAME_MS = 40;
 const params = new URLSearchParams(location.search);
 
 const video = $('video'), preview = $('preview');
 const editor = new Editor();
 let stream = null, facing = 'user', busy = false, lastDraw = 0;
 
-for (const l of LAYOUTS) $('layout-select').add(new Option(l.name, l.name));
 for (const f of FILTERS) $('filter-select').add(new Option(f, f));
-const today = new Date();
-$('caption-input').value = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}  네컷 포토부스`;
 
 const opts = (w) => ({
   w, mirror: facing === 'user', filter: $('filter-select').value,
@@ -73,11 +69,11 @@ async function shoot() {
   if (busy || video.readyState < 2) return;
   busy = true;
   $('start-btn').disabled = true;
-  const layout = LAYOUTS.find((l) => l.name === $('layout-select').value);
+  const count = Number($('shots-select').value);
   const shots = [];
-  for (let i = 0; i < layout.shots; i++) {
+  for (let i = 0; i < count; i++) {
     for (let n = COUNTDOWN_SEC; n > 0; n--) {
-      $('countdown').textContent = `${i + 1}/${layout.shots}컷  ${n}`;
+      $('countdown').textContent = `${i + 1}/${count}컷  ${n}`;
       await sleep(1000);
     }
     const shot = document.createElement('canvas');
@@ -88,7 +84,7 @@ async function shoot() {
     await sleep(FLASH_MS);
     $('flash').classList.remove('on');
   }
-  editor.open(layout, shots, $('caption-input').value);
+  editor.open(shots);
   $('camera-screen').hidden = true;
   $('editor-screen').hidden = false;
   editor.render();
