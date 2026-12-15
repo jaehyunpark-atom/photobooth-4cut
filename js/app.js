@@ -1,6 +1,6 @@
 // 카메라 화면: 필터/보정 선택 -> 카운트다운 촬영 -> 편집 화면(구도는 거기서 고른다).
-import { FILTERS, processFrame } from './effects.js';
-import { Editor } from './editor.js';
+import { FILTERS, processFrame } from './effects.js?v=2';
+import { Editor } from './editor.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const PREVIEW_W = 480, CAPTURE_W = 960;

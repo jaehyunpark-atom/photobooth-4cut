@@ -1,7 +1,7 @@
 // 촬영 후 편집 화면: 구도/프레임/사진 배치 선택, 스티커·문구 추가(드래그, 두 손가락으로 크기·기울기), 저장.
-import { FOOTER, LAYOUTS } from './layouts.js';
-import { FRAME_NAMES, makeFrame, cornerEmoji } from './frames.js';
-import { STICKERS, EMOJI_FAMILY, FONTS, DEFAULT_FONT, fontByLabel, ensureFont } from './assets.js';
+import { FOOTER, LAYOUTS } from './layouts.js?v=2';
+import { FRAME_NAMES, makeFrame, cornerEmoji } from './frames.js?v=2';
+import { STICKERS, EMOJI_FAMILY, FONTS, DEFAULT_FONT, fontByLabel, ensureFont } from './assets.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const SIZE_RANGE = { text: [16, 400], sticker: [24, 600] };
